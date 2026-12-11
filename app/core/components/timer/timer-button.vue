@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useNow } from '@vueuse/core'
+import { useNow, useClipboard } from '@vueuse/core'
 import { useModal } from 'vue-final-modal'
 import { useTimerStore } from '~/core/store/use-timer-store'
 import { formatHoursToHHMMSS } from '~/core/utils/time'
@@ -11,6 +11,9 @@ const timerStore = useTimerStore()
 const { isRunning, issueKey, startedAt } = storeToRefs(timerStore)
 
 const now = useNow({ interval: 1000 })
+
+const { copy, copied, isSupported: isClipboardSupported } = useClipboard()
+const copyLabel = computed(() => (copied.value ? 'Скопировано' : 'Скопировать номер задачи'))
 
 const displayTime = computed(() => {
   if (!isRunning.value || !startedAt.value) return '00:00:00'
@@ -51,8 +54,31 @@ const handleStop = () => {
         >
           <span class="size-2 animate-pulse rounded-full bg-error" />
           <span class="font-mono text-sm tabular-nums">{{ displayTime }}</span>
-          <span class="max-w-24 truncate text-xs">{{ issueKey }}</span>
+          <u-link
+            :to="`https://tracker.yandex.ru/${issueKey}`"
+            target="_blank"
+            class="max-w-24 truncate text-xs"
+          >
+            {{ issueKey }}
+          </u-link>
         </u-badge>
+
+        <u-tooltip
+          v-if="isClipboardSupported"
+          :delay-duration="0"
+          :text="copyLabel"
+        >
+          <u-button
+            variant="ghost"
+            size="sm"
+            square
+            :aria-label="copyLabel"
+            :color="copied ? 'success' : 'primary'"
+            :icon="copied ? HEROICONS.CHECK : HEROICONS.CLIPBOARD_DOCUMENT"
+            :disabled="copied"
+            @click="copy(issueKey ?? '')"
+          />
+        </u-tooltip>
 
         <u-tooltip
           text="Остановить таймер"
