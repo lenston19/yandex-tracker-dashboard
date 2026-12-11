@@ -39,7 +39,7 @@ export const $api = $fetch.create({
     }
 
     if (response.status >= 400) {
-      let description = ''
+      let description: string
 
       const data = response._data
       if (data?.errorMessages?.length) {
