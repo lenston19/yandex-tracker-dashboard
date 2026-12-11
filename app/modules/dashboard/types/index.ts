@@ -5,9 +5,9 @@ export interface Weekday {
   monthDay: string
   shortDate: string
   dateKey: string
+  date: Date
   isNewMonth: boolean
   hours: number
   isHoliday: boolean
-  isToday: boolean
   items: Yandex.Worklog[]
 }

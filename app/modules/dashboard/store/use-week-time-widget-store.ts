@@ -1,4 +1,4 @@
-import { addDays, isToday, isSameISOWeek, parseISO } from 'date-fns'
+import { addDays, isSameISOWeek, parseISO } from 'date-fns'
 import type { Yandex } from '~/core/types/api/yandex-tracker/yandex-tracker.entity'
 import { calculateTotalHours, formatHoursToFixed, parseDateOnly } from '~/core/utils/time'
 import { useWorklogsStore } from '~/core/store/use-worklogs-store'
@@ -51,10 +51,10 @@ export const useWeekTimeWidgetStore = defineStore('week-time-widget', () => {
         monthDay: formatFullDate(day),
         shortDate: formatDayMonth(day),
         dateKey: formatDayKey(day).slice(0, 10),
+        date: day,
         isNewMonth,
         hours: dayHours,
         isHoliday: holiday,
-        isToday: isToday(day),
         items: dayItems
       })
     })
