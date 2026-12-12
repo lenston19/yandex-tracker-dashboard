@@ -12,7 +12,7 @@ export const HEROICONS = {
   ARROW_RIGHT: 'heroicons:arrow-right',
   ARROW_PATH: 'heroicons:arrow-path',
   ARROW_RIGHT_START_ON_RECTANGLE: 'heroicons:arrow-right-start-on-rectangle',
-  CLIPBOARD_DOCUMENT_SOLID: 'heroicons:clipboard-document-solid',
+  CLIPBOARD_DOCUMENT: 'heroicons:clipboard-document',
   CHECK: 'heroicons:check',
   CHECK_20_SOLID: 'heroicons:check-20-solid',
   X_MARK_20_SOLID: 'heroicons:x-mark-20-solid',

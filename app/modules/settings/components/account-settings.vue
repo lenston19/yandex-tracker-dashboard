@@ -85,8 +85,8 @@ const { open: openOrgModal } = useModal({
               variant="ghost"
               size="sm"
               :aria-label="copyLabel"
-              :color="copied ? 'success' : 'neutral'"
-              :icon="copied ? HEROICONS.CHECK : HEROICONS.CLIPBOARD_DOCUMENT_SOLID"
+              :color="copied ? 'success' : 'primary'"
+              :icon="copied ? HEROICONS.CHECK : HEROICONS.CLIPBOARD_DOCUMENT"
               :disabled="copied"
               @click="copyOrgId"
             />
