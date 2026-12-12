@@ -21,7 +21,7 @@ const { seasonalTheme } = storeToRefs(useSiteSettingsStore())
         />
 
         <img
-          v-if="seasonalTheme.type === 'new-year'"
+          v-if="seasonalTheme.active && seasonalTheme.type === 'new-year'"
           :src="hat"
           class="pointer-events-none absolute -top-3.5 -left-3 -scale-x-100"
           style="transform: scale(1.3)"

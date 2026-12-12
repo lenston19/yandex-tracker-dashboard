@@ -1,8 +1,11 @@
 import type { PiniaPluginContext } from 'pinia'
+import { useIntervalFn } from '@vueuse/core'
 import yandexTrackerApi from '../api/yandex-tracker.api'
 import { calculateElapsedSeconds, buildWorklogPayload } from '../utils/time'
 import { useTryCatchWithLoading } from '../composables/use-try-catch-with-loading'
 import { useWorklogBus } from '../composables/use-worklog-bus'
+
+const MAX_TIMER_AGE_MS = 24 * 60 * 60 * 1000
 
 export const useTimerStore = defineStore(
   'timer',
@@ -39,6 +42,12 @@ export const useTimerStore = defineStore(
       startedAt.value = null
     }
 
+    useIntervalFn(() => {
+      if (!isRunning.value || !startedAt.value) return
+      const age = Date.now() - new Date(startedAt.value).getTime()
+      if (age > MAX_TIMER_AGE_MS) reset()
+    }, 60_000)
+
     return {
       isRunning,
       issueKey,
@@ -55,8 +64,7 @@ export const useTimerStore = defineStore(
       afterHydrate: (ctx: PiniaPluginContext) => {
         if (ctx.store.startedAt) {
           const age = Date.now() - new Date(ctx.store.startedAt).getTime()
-          const DAY_MS = 24 * 60 * 60 * 1000
-          if (age > DAY_MS) ctx.store.reset()
+          if (age > MAX_TIMER_AGE_MS) ctx.store.reset()
         }
       }
     }

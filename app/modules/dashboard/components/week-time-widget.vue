@@ -18,7 +18,7 @@ const { currentWeek, params, weekTotalHours, isLoading, flatQueueWorklogs, isLoa
 
 const { hoursInDay, isShowWeeklyLoading } = storeToRefs(useSiteSettingsStore())
 
-const { formatShortDate } = useDateFormatter()
+const { formatShortDate, isTodayInTz } = useDateFormatter()
 const weekRange = computed(() => {
   const from = parseDateOnly(params.value.from)
   const to = parseDateOnly(params.value.to)
@@ -88,10 +88,10 @@ onMounted(async () => {
           <div class="flex items-baseline justify-between gap-1.5">
             <span
               class="flex items-center gap-1 text-sm font-bold capitalize"
-              :class="{ 'text-primary': day.isToday }"
+              :class="{ 'text-primary': isTodayInTz(day.date) }"
             >
               <span
-                v-if="day.isToday"
+                v-if="isTodayInTz(day.date)"
                 class="inline-block size-1.5 rounded-full bg-primary"
               />
               {{ day.weekday }}

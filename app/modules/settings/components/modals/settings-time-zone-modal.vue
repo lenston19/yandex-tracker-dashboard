@@ -6,7 +6,7 @@ import { useSiteSettingsStore } from '../../store/use-site-settings-store'
 
 const siteSettingsStore = useSiteSettingsStore()
 
-const modelValue = computed(() => siteSettingsStore.timeZone)
+const timeZone = computed(() => siteSettingsStore.timeZone)
 
 const model = defineModel<boolean>({ default: false })
 </script>
@@ -23,7 +23,7 @@ const model = defineModel<boolean>({ default: false })
       </div>
       <template #footer>
         <u-select-menu
-          :model-value="modelValue"
+          :model-value="timeZone"
           :items="TIME_ZONE_LIST"
           autofocus
           class="w-full"
