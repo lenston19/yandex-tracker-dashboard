@@ -4,6 +4,9 @@ import type { Yandex } from '~/core/types/api/yandex-tracker/yandex-tracker.enti
 import { dedupeRequest } from '~/core/utils/request-dedupe'
 
 export default {
+  async statusesList() {
+    return await $api<{ key: string; name: string }[]>('/tracker/statuses', { method: 'GET' })
+  },
   /**
    * Получение данных о пользователе из сервиса https://api.tracker.yandex.net/v2
    * @return Yandex.MySelf

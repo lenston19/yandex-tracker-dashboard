@@ -152,6 +152,7 @@ const hasMeta = computed(
             variant="subtle"
             size="sm"
           />
+          <slot name="badges" />
         </div>
 
         <div

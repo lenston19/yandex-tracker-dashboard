@@ -1,4 +1,5 @@
 import type { Yandex } from '../types/api/yandex-tracker/yandex-tracker.entity'
+import { DEFAULT_ISSUE_STATUSES } from '../constants/issues'
 
 export type IssuesSortMode = 'priority' | 'deadline'
 
@@ -15,10 +16,76 @@ export interface IssueRoles {
   qaEngineer: boolean
 }
 
+export type IssueRole = keyof IssueRoles
+export type IssueRoleFilter = 'all' | IssueRole
+export type RoleStatuses = Record<IssueRole, string[]>
+export type IssueStatusCatalog = { key: string; name: string }[]
+
+export const getDefaultRoleStatuses = (role: IssueRole, catalog: IssueStatusCatalog = []): string[] => {
+  if (role === 'assignee') return [...DEFAULT_ISSUE_STATUSES]
+  const keys = role === 'reviewer' ? ['review'] : ['testing']
+  const names =
+    role === 'reviewer'
+      ? ['на ревью']
+      : ['тестирование', 'готово к тестированию', 'готов к тестированию', 'можно тестировать']
+  if (!catalog.length) return keys
+  return catalog
+    .filter(status => keys.includes(status.key) || names.includes(status.name.trim().toLowerCase()))
+    .map(status => status.key)
+}
+
+export const ISSUE_ROLE_OPTIONS: { value: IssueRole; label: string }[] = [
+  { value: 'assignee', label: 'Исполнитель' },
+  { value: 'reviewer', label: 'Ревью' },
+  { value: 'qaEngineer', label: 'QA' }
+]
+
+export const getEffectiveIssueRoles = (roles: IssueRoles, filter: IssueRoleFilter): IssueRoles =>
+  filter === 'all' || !roles[filter]
+    ? Object.values(roles).some(Boolean)
+      ? roles
+      : { assignee: true, reviewer: false, qaEngineer: false }
+    : { assignee: filter === 'assignee', reviewer: filter === 'reviewer', qaEngineer: filter === 'qaEngineer' }
+
+export const getIssueUserRoles = (
+  issue: Yandex.Issue,
+  user?: Pick<Yandex.MySelf, 'trackerUid' | 'self'> | null
+): IssueRole[] =>
+  ISSUE_ROLE_OPTIONS.map(option => option.value).filter(role => {
+    const member = issue[role]
+    return !!member && !!user && (member.id === String(user.trackerUid) || (!!user.self && member.self === user.self))
+  })
+
+export const getAssigneeStatuses = (legacy: string[], selected?: string[] | null): string[] =>
+  selected ?? (legacy.length ? legacy : ['open', 'rediscovered'])
+
+export const hideDisplayedUserRoles = <T extends IssueRoles>(
+  display: T,
+  roles: IssueRole[]
+): Omit<T, IssueRole> & IssueRoles => ({
+  ...display,
+  assignee: display.assignee && !roles.includes('assignee'),
+  reviewer: display.reviewer && !roles.includes('reviewer'),
+  qaEngineer: display.qaEngineer && !roles.includes('qaEngineer')
+})
+
 const ROLE_FIELD: Record<keyof IssueRoles, string> = {
   assignee: 'Assignee',
   reviewer: 'Reviewer',
   qaEngineer: 'QA-Engineer'
+}
+
+export const buildRoleStatusQuery = (login: string, roles: IssueRoles, statuses: RoleStatuses): string => {
+  const clauses = ISSUE_ROLE_OPTIONS.map(option => option.value)
+    .filter(role => roles[role] && statuses[role].length)
+    .map(role => {
+      const field = ROLE_FIELD[role]
+      const statusValues = statuses[role].map(key =>
+        /^[\w-]+$/.test(key) ? key : `"${key.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+      )
+      return `${field.includes('-') ? `"${field}"` : field}: ${login} AND Status: ${statusValues.join(', ')}`
+    })
+  return clauses.length > 1 ? `(${clauses.map(clause => `(${clause})`).join(' OR ')})` : (clauses[0] ?? '')
 }
 
 export const buildFetchQuery = (login: string, filters: IssueFilters, roles?: IssueRoles): string => {

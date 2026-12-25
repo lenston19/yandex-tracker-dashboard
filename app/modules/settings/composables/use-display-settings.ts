@@ -1,5 +1,6 @@
 import type { HeatmapWeeks } from '../types'
 import { DEFAULT_ISSUE_STATUSES } from '~/core/constants/issues'
+import type { IssueRole } from '~/core/utils/my-issues'
 
 export function useDisplaySettings() {
   const heatmap = reactive<{
@@ -13,6 +14,7 @@ export function useDisplaySettings() {
   const myIssues = reactive<{
     show: boolean
     statuses: string[]
+    statusesByRole: Record<IssueRole, string[] | null>
     roles: {
       assignee: boolean
       reviewer: boolean
@@ -30,6 +32,7 @@ export function useDisplaySettings() {
   }>({
     show: true,
     statuses: [...DEFAULT_ISSUE_STATUSES],
+    statusesByRole: { assignee: null, reviewer: null, qaEngineer: null },
     roles: {
       assignee: true,
       reviewer: false,

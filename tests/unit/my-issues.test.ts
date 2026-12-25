@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import {
   buildFetchQuery,
+  getIssueUserRoles,
+  hideDisplayedUserRoles,
+  getEffectiveIssueRoles,
+  getAssigneeStatuses,
+  buildRoleStatusQuery,
+  getDefaultRoleStatuses,
   filterQueueItemsWithIssues,
   groupIssuesByQueue,
   getIssuesOrderParam
@@ -22,6 +28,66 @@ const makeIssue = (key: string, queueKey: string, queueDisplay: string): Yandex.
   updatedBy: { self: '', id: '1', display: 'User' },
   createdAt: '2024-01-01T00:00:00Z',
   updatedAt: '2024-01-01T00:00:00Z'
+})
+
+describe('widget roles', () => {
+  it('combines each role with its own statuses', () => {
+    expect(
+      buildRoleStatusQuery(
+        'u',
+        { assignee: true, reviewer: true, qaEngineer: true },
+        {
+          assignee: ['open'],
+          reviewer: ['review'],
+          qaEngineer: ['testing', 'readyQa']
+        }
+      )
+    ).toBe(
+      '((Assignee: u AND Status: open) OR (Reviewer: u AND Status: review) OR ("QA-Engineer": u AND Status: testing, readyQa))'
+    )
+  })
+
+  it('resolves QA defaults from actual organization status keys', () => {
+    expect(
+      getDefaultRoleStatuses('qaEngineer', [
+        { key: 'testing', name: 'Тестирование' },
+        { key: 'readyQa', name: 'Можно тестировать' }
+      ])
+    ).toEqual(['testing', 'readyQa'])
+  })
+  it('selects one enabled role and falls back to all enabled roles', () => {
+    const roles = { assignee: true, reviewer: true, qaEngineer: false }
+    expect(getEffectiveIssueRoles(roles, 'reviewer')).toEqual({ assignee: false, reviewer: true, qaEngineer: false })
+    expect(getEffectiveIssueRoles(roles, 'qaEngineer')).toEqual(roles)
+    expect(getEffectiveIssueRoles(roles, 'all')).toEqual(roles)
+    expect(getEffectiveIssueRoles({ assignee: false, reviewer: false, qaEngineer: false }, 'all')).toEqual({
+      assignee: true,
+      reviewer: false,
+      qaEngineer: false
+    })
+  })
+
+  it('preserves the legacy empty status fallback but respects a deliberately empty role filter', () => {
+    expect(getAssigneeStatuses([], null)).toEqual(['open', 'rediscovered'])
+    expect(getAssigneeStatuses(['inProgress'], [])).toEqual([])
+  })
+
+  it('identifies all roles using user identity rather than display name', () => {
+    const user = { id: '42', self: '', display: 'User' }
+    const issue = { ...makeIssue('A-1', 'A', 'A'), assignee: user, reviewer: user, qaEngineer: { ...user, id: '43' } }
+    expect(getIssueUserRoles(issue, { trackerUid: 42, self: '' })).toEqual(['assignee', 'reviewer'])
+  })
+
+  it('hides the current user from participant details and preserves other display options', () => {
+    const display = { assignee: true, reviewer: true, qaEngineer: false, status: true }
+    expect(hideDisplayedUserRoles(display, ['assignee'])).toEqual({ ...display, assignee: false })
+    expect(hideDisplayedUserRoles(display, ['assignee', 'reviewer'])).toEqual({
+      ...display,
+      assignee: false,
+      reviewer: false
+    })
+    expect(display.assignee).toBe(true)
+  })
 })
 
 describe('buildFetchQuery', () => {
