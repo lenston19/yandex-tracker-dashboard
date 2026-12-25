@@ -6,6 +6,7 @@ import HeatmapSettings from '../../components/heatmap-settings.vue'
 import MyIssuesSettings from '../../components/my-issues-settings.vue'
 import AccuracyWidgetSettings from '../../components/accuracy-widget-settings.vue'
 import DangerSettings from '../../components/danger-settings.vue'
+import SettingsTransfer from '../../components/settings-transfer.vue'
 import { HEROICONS } from '~/core/constants/heroicons'
 
 interface SettingsSection {
@@ -64,7 +65,14 @@ export const SECTION_DANGER: SettingsSection = {
   component: DangerSettings
 }
 
-export const UNAUTH_SECTIONS = [SECTION_ACCOUNT, SECTION_WORKTIME, SECTION_THEME]
+export const SECTION_TRANSFER: SettingsSection = {
+  id: 'transfer',
+  label: 'Перенос настроек',
+  icon: HEROICONS.CLIPBOARD_DOCUMENT,
+  component: SettingsTransfer
+}
+
+export const UNAUTH_SECTIONS = [SECTION_ACCOUNT, SECTION_WORKTIME, SECTION_THEME, SECTION_TRANSFER]
 
 export const AUTH_SECTIONS = [
   SECTION_ACCOUNT,
@@ -73,5 +81,6 @@ export const AUTH_SECTIONS = [
   SECTION_HEATMAP,
   SECTION_MY_ISSUES,
   SECTION_ACCURACY_WIDGET,
+  SECTION_TRANSFER,
   SECTION_DANGER
 ]

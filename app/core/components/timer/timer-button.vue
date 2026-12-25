@@ -43,71 +43,81 @@ const handleStop = () => {
 </script>
 
 <template>
-  <div class="flex items-center gap-1">
-    <div class="flex w-full items-center justify-between">
-      <template v-if="isRunning">
-        <u-badge
-          variant="subtle"
-          color="neutral"
-          size="lg"
-          class="flex items-center"
+  <div
+    v-if="isRunning"
+    class="flex w-full flex-col gap-1.5"
+  >
+    <u-badge
+      variant="subtle"
+      color="neutral"
+      size="lg"
+      class="flex w-full items-center"
+    >
+      <span class="size-2 shrink-0 animate-pulse rounded-full bg-error" />
+      <span class="shrink-0 font-mono text-sm tabular-nums">{{ displayTime }}</span>
+      <u-tooltip
+        :delay-duration="0"
+        :text="issueKey ?? ''"
+      >
+        <u-link
+          :to="`https://tracker.yandex.ru/${issueKey}`"
+          target="_blank"
+          class="min-w-0 flex-1 truncate text-xs"
         >
-          <span class="size-2 animate-pulse rounded-full bg-error" />
-          <span class="font-mono text-sm tabular-nums">{{ displayTime }}</span>
-          <u-link
-            :to="`https://tracker.yandex.ru/${issueKey}`"
-            target="_blank"
-            class="max-w-24 truncate text-xs"
-          >
-            {{ issueKey }}
-          </u-link>
-        </u-badge>
+          {{ issueKey }}
+        </u-link>
+      </u-tooltip>
+    </u-badge>
 
-        <u-tooltip
-          v-if="isClipboardSupported"
-          :delay-duration="0"
-          :text="copyLabel"
-        >
-          <u-button
-            variant="ghost"
-            size="sm"
-            square
-            :aria-label="copyLabel"
-            :color="copied ? 'success' : 'primary'"
-            :icon="copied ? HEROICONS.CHECK : HEROICONS.CLIPBOARD_DOCUMENT"
-            :disabled="copied"
-            @click="copy(issueKey ?? '')"
-          />
-        </u-tooltip>
+    <div class="flex w-full items-center gap-1">
+      <u-tooltip
+        v-if="isClipboardSupported"
+        class="flex-1"
+        :delay-duration="0"
+        :text="copyLabel"
+      >
+        <u-button
+          variant="outline"
+          block
+          :aria-label="copyLabel"
+          :color="copied ? 'success' : 'primary'"
+          :icon="copied ? HEROICONS.CHECK : HEROICONS.CLIPBOARD_DOCUMENT"
+          :disabled="copied"
+          @click="copy(issueKey ?? '')"
+        />
+      </u-tooltip>
 
-        <u-tooltip
-          text="Остановить таймер"
-          :delay-duration="0"
-        >
-          <u-button
-            :icon="HEROICONS.STOP_CIRCLE"
-            variant="ghost"
-            color="error"
-            square
-            @click="handleStop"
-          />
-        </u-tooltip>
-      </template>
-
-      <template v-else>
-        <p class="animate-pulse text-sm italic">Трекер простаивает</p>
-        <u-tooltip
-          text="Начать отслеживание"
-          :delay-duration="0"
-        >
-          <u-button
-            :icon="HEROICONS.PLAY_CIRCLE"
-            variant="ghost"
-            square
-            @click="openIssueModal()"
-          />
-        </u-tooltip>
-      </template>
+      <u-tooltip
+        class="flex-1"
+        text="Остановить таймер"
+        :delay-duration="0"
+      >
+        <u-button
+          :icon="HEROICONS.STOP_CIRCLE"
+          variant="solid"
+          color="error"
+          block
+          @click="handleStop"
+        />
+      </u-tooltip>
     </div>
+  </div>
+
+  <div
+    v-else
+    class="flex w-full items-center justify-between gap-1"
+  >
+    <p class="animate-pulse text-sm italic">Трекер простаивает</p>
+    <u-tooltip
+      text="Начать отслеживание"
+      :delay-duration="0"
+    >
+      <u-button
+        :icon="HEROICONS.PLAY_CIRCLE"
+        variant="ghost"
+        square
+        @click="openIssueModal()"
+      />
+    </u-tooltip>
   </div>
 </template>
