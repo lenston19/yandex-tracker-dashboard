@@ -9,11 +9,23 @@ import { SITEMAP } from '~/core/utils/router/sitemap'
 import { useSiteSettingsStore } from '~/modules/settings/store/use-site-settings-store'
 import IssueItem from '~/core/components/issues/issue-item.vue'
 import { MY_ISSUES_SORT_OPTIONS } from '../models/constants/my-issues-sort'
+import { getIssueUserRoles, hideDisplayedUserRoles, ISSUE_ROLE_OPTIONS } from '~/core/utils/my-issues'
+import { useAuthStore } from '~/core/store/use-auth-store'
 
 const store = useMyIssuesWidgetStore()
-const { issues, issueSpentHoursMap, isLoading, page, totalPages, sortMode } = storeToRefs(store)
+const { issues, issueSpentHoursMap, isLoading, page, totalPages, sortMode, roleFilter, roleOptions } =
+  storeToRefs(store)
+const { mySelf } = storeToRefs(useAuthStore())
+const tabs = computed(() => [{ value: 'all', label: 'Все' }, ...roleOptions.value])
+const roleColors = { assignee: 'primary', reviewer: 'secondary', qaEngineer: 'info' } as const
+const issueRoles = (issue: (typeof issues.value)[number]) => {
+  const roles = getIssueUserRoles(issue, mySelf.value)
+  return ISSUE_ROLE_OPTIONS.filter(option => roles.includes(option.value))
+}
 
 const { myIssues } = storeToRefs(useSiteSettingsStore())
+const issueDisplay = (issue: (typeof issues.value)[number]) =>
+  hideDisplayedUserRoles(myIssues.value.display, getIssueUserRoles(issue, mySelf.value))
 
 const goToPreviousPage = () => {
   page.value = page.value - 1
@@ -44,6 +56,17 @@ const goToNextPage = () => {
       </div>
     </template>
 
+    <u-tabs
+      v-if="roleOptions.length > 1"
+      v-model="roleFilter"
+      :items="tabs"
+      :content="false"
+      variant="pill"
+      size="xs"
+      class="mb-3"
+      aria-label="Роль в задаче"
+    />
+
     <div
       v-if="isLoading"
       class="flex flex-col gap-2"
@@ -68,9 +91,19 @@ const goToNextPage = () => {
         v-for="issue in issues"
         :key="issue.key"
         :issue="issue"
-        :display="myIssues.display"
+        :display="issueDisplay(issue)"
         :spent-hours="issueSpentHoursMap.get(issue.key) ?? null"
       >
+        <template #badges>
+          <u-badge
+            v-for="role in issueRoles(issue)"
+            :key="role.value"
+            :label="role.label"
+            :color="roleColors[role.value]"
+            variant="outline"
+            size="sm"
+          />
+        </template>
         <template #action>
           <issue-timer-button :issue="issue" />
         </template>
